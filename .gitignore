@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Anniversary!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #fdf6f0;
+            --primary-color: #d4a373;
+            --accent-color: #e76f51;
+            --text-dark: #4a4a4a;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            color: var(--accent-color);
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        p.subtitle {
+            text-align: center;
+            font-size: 1rem;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        /* Musik Kontrol */
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--white);
+            border: 1px solid var(--primary-color);
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        .music-btn:hover {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        /* Area Utama / Amplop */
+        .container {
+            width: 100%;
+            max-width: 600px;
+            perspective: 1000px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background: #e9c46a;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            border-radius: 0 0 10px 10px;
+            cursor: pointer;
+            margin: 40px auto;
+            transition: transform 0.3s;
+        }
+        .envelope-wrapper:hover {
+            transform: scale(1.03);
+        }
+
+        /* Penutup Amplop */
+        .envelope-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 100px solid #f4a261;
+            transform-origin: top;
+            transition: transform 0.5s ease-in-out;
+            z-index: 3;
+        }
+
+        /* Ketika amplop terbuka */
+        .envelope-wrapper.open::before {
+            transform: rotateX(180px) translateY(100px);
+            z-index: 1;
+            border-top-color: #e9c46a;
+        }
+
+        /* Bagian Depan Amplop (Lipatan Samping dan Bawah) */
+        .envelope-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid #ee9b00;
+            border-right: 140px solid #ee9b00;
+            border-bottom: 100px solid #ca6702;
+            border-radius: 0 0 10px 10px;
+            z-index: 2;
+        }
+
+        /* Surat di dalam amplop */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            width: 250px;
+            background: var(--white);
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 1;
+            transition: all 0.6s ease-in-out;
+            opacity: 0;
+            transform: translateY(0);
+            max-height: 120px;
+            overflow: hidden;
+        }
+
+        /* Animasi Surat Keluar */
+        .envelope-wrapper.open .letter {
+            opacity: 1;
+            transform: translateY(-130px) scale(1.1);
+            z-index: 4;
+            max-height: 500px;
+            width: 100%;
+            max-width: 500px;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .letter h2 {
+            font-family: 'Great Vibes', cursive;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            font-size: 2.2rem;
+            text-align: center;
+        }
+
+        .letter-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-dark);
+            outline: none;
+            border: 1px dashed transparent;
+            padding: 5px;
+            transition: border 0.3s;
+            text-align: center;
+        }
+
+        .letter-content:focus {
+            border-color: var(--primary-color);
+            background: #fffcf9;
+        }
+
+        .close-letter {
+            display: none;
+            margin: 15px auto 0 auto;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .envelope-wrapper.open .close-letter {
+            display: block;
+        }
+
+        /* Galeri Polaroid */
+        .gallery-container {
+            width: 100%;
+            overflow-x: auto;
+            padding: 20px 10px;
+            display: flex;
+            gap: 20px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none; /* Hide scrollbar Chrome/Safari */
+            margin-top: 20px;
+        }
+        .gallery-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .polaroid {
+            flex: 0 0 200px;
+            background: white;
+            padding: 10px 10px 25px 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transform: rotate(-2deg);
+            transition: transform 0.3s;
+            scroll-snap-align: center;
+        }
+        .polaroid:nth-child(even) {
+            transform: rotate(3deg);
+        }
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.05);
+            z-index: 5;
+        }
+        .polaroid img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border: 1px solid #eee;
+        }
+        .polaroid p {
+            font-family: 'Great Vibes', cursive;
+            text-align: center;
+            font-size: 1.4rem;
+            margin-top: 10px;
+            color: #555;
+        }
+
+        /* Tombol Kejutan & Animasi Hati */
+        .surprise-section {
+            margin: 40px 0;
+            text-align: center;
+        }
+        .btn-surprise {
+            background: linear-gradient(135deg, var(--accent-color), #f4a261);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(231, 111, 81, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-surprise:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(231, 111, 81, 0.6);
+        }
+
+        .surprise-message {
+            display: none;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        /* Animasi Hati Floating */
+        .heart {
+            position: fixed;
+            font-size: 24px;
+            color: var(--accent-color);
+            user-select: none;
+            pointer-events: none;
+            animation: floatUp 4s linear forwards;
+            z-index: 99;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.5) translateX(var(--randomX));
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Petunjuk Geser */
+        .swipe-info {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()">🎵 Putar Musik</button>
+
+    <h1>Happy Anniversary</h1>
+    <p class="subtitle">UNTUK KITA YANG SENANTIASA BERSAMA</p>
+
+    <div class="container">
+        <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+            <div class="letter" id="letter" onclick="event.stopPropagation();">
+                <h2>Dear Favorite Person,</h2>
+                <div class="letter-content" contenteditable="true">
+                    Selamat hari jadi yang luar biasa! Terima kasih telah menjadi bagian terindah dalam hidupku, berbagi tawa, dan melewati setiap tantangan bersama. Teks ini bisa kamu edit langsung untuk menuliskan isi hatimu sendiri... ❤️
+                </div>
+                <button class="close-letter" onclick="closeEnvelope()">Tutup Surat</button>
+            </div>
+        </div>
+    </div>
+
+    <p class="subtitle" style="margin-top: 40px; margin-bottom: 5px;">Galeri Kenangan Kita</p>
+    <p class="swipe-info">← Geser untuk melihat foto →</p>
+    <div class="gallery-container">
+        <div class="polaroid">
+            <img src="https://picsum.photos/id/1025/300/300" alt="Kenangan 1">
+            <p>Saat Pertama Bertemu</p>
+        </div>
+        <div class="polaroid">
+            <img src="https://picsum.photos/id/103px/300/300" alt="Kenangan 2">
+            <p>Tawa Bersamamu</p>
+        </div>
+        <div class="polaroid">
+            <img src="https://picsum.photos/id/1043/300/300" alt="Kenangan 3">
+            <p>Hari Spesial Kita</p>
+        </div>
+        <div class="polaroid">
+            <img src="https://picsum.photos/id/1062/300/300" alt="Kenangan 4">
+            <p>Selamanya Bersama</p>
+        </div>
+    </div>
+
+    <div class="surprise-section">
+        <button class="btn-surprise" onclick="showSurprise()">Klik Untuk Kejutan ✨</button>
+        <div class="surprise-message" id="surpriseMessage">
+            "Aku mencintaimu hari ini, esok, dan seterusnya. Happy Anniversary! 💖"
+        </div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        const surpriseMessage = document.getElementById('surpriseMessage');
+
+        // Fungsi Buka Amplop + Efek Confetti
+        function openEnvelope() {
+            if (!envelope.classList.contains('open')) {
+                envelope.classList.add('open');
+                
+                // Memicu Confetti pop dari library canvas-confetti
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#bb0000', '#ffffff', '#f4a261', '#e76f51']
+                });
+            }
+        }
+
+        // Fungsi Tutup Surat
+        function closeEnvelope() {
+            envelope.classList.remove('open');
+        }
+
+        // Fungsi Kontrol Musik
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play().catch(error => console.log("Audio play dialihkan oleh kebijakan browser."));
+                musicBtn.innerText = "⏸ Hentikan Musik";
+            } else {
+                bgMusic.pause();
+                musicBtn.innerText = "🎵 Putar Musik";
+            }
+        }
+
+        // Fungsi Kejutan & Hujan Hati animasi
+        function showSurprise() {
+            surpriseMessage.style.display = "block";
+            
+            // Membuat efek animasi hujan hati sebanyak 25 buah
+            for (let i = 0; i < 25; i++) {
+                setTimeout(createHeart, i * 150);
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            
+            // Atur posisi horizontal acak
+            heart.style.left = Math.random() * 100 + 'vw';
+            
+            // Atur properti kustom CSS untuk variasi pergeseran X saat melayang
+            const randomX = (Math.random() * 200 - 100) + 'px';
+            heart.style.setProperty('--randomX', randomX);
+            
+            // Ukuran hati acak
+            heart.style.fontSize = Math.random() * 20 + 15 + 'px';
+            
+            // Durasi animasi acak agar alami
+            heart.style.animationDuration = Math.random() * 2 + 3 + 's';
+            
+            document.body.appendChild(heart);
+
+            // Hapus element setelah animasi selesai agar tidak memberatkan memori
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
